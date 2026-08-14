@@ -1,0 +1,122 @@
+SOC LOG MONITORING REPORT
+Activity #12: SOC Log Monitoring & Threat Detection Simulation
+
+=== EXECUTED COMMANDS ===
+
+1. ls
+
+Output:
+auth.log
+
+2. cat auth.log
+
+Purpose:
+Displayed the authentication log for investigation.
+
+3. tail -n 3 auth.log
+
+Purpose:
+Displayed the last 3 lines of the authentication log.
+
+4. head -n 3 auth.log
+
+Purpose:
+Displayed the first 3 lines of the authentication log.
+
+5. grep "Failed password" auth.log
+
+Purpose:
+Displayed all failed authentication attempts.
+
+6. grep "Failed password" auth.log | wc -l
+
+Output:
+10
+
+Finding:
+There were 10 failed login attempts.
+
+7. grep "Failed password" auth.log | awk '{print $11}'
+
+Purpose:
+Extracted the IP addresses associated with failed login attempts.
+
+8. grep "Failed password" auth.log | awk '{print $11}' | sort | uniq -c
+
+Output:
+3 192.168.1.10
+3 10.0.0.5
+4 203.0.113.50
+
+9. grep "Failed password" auth.log | awk '{print $11}' | sort | uniq -c | sort -nr
+
+Output:
+4 203.0.113.50
+3 192.168.1.10
+3 10.0.0.5
+
+Finding:
+The top attacker IP was 203.0.113.50 with 4 failed attempts.
+
+10. grep "Failed password" auth.log | awk '{print $11}' | sort | uniq -c | awk '$1 > 3'
+
+Output:
+4 203.0.113.50
+
+Finding:
+203.0.113.50 exceeded the threshold of 3 failed login attempts.
+
+11. grep "Accepted password" auth.log
+
+Finding:
+Successful authentication activity was identified.
+
+12. grep "Accepted password" auth.log | awk '{print $11}'
+
+Finding:
+Successful login IPs included:
+192.168.1.5
+203.0.113.50
+
+13. tail -f auth.log | grep "Failed password"
+
+Finding:
+A live attack was observed from:
+45.33.32.1
+
+=== INVESTIGATION FINDINGS ===
+
+Log file analyzed:
+auth.log
+
+Total failed login attempts:
+10
+
+Suspicious IP addresses:
+192.168.1.10
+10.0.0.5
+203.0.113.50
+
+Top attacker IP:
+203.0.113.50
+
+Top attacker failed attempts:
+4
+
+Successful login IP:
+192.168.1.5
+
+Successful attacker IP:
+203.0.113.50
+
+Brute-force attack detected:
+Yes
+
+Live attack IP:
+45.33.32.1
+
+=== SOC ANALYST CONCLUSION ===
+
+The authentication logs showed repeated failed login attempts from multiple IP addresses. The IP address 203.0.113.50 generated the highest number of failed attempts, with 4 attempts, and subsequently achieved a successful login. This behavior is consistent with a simulated SSH brute-force attack.
+
+During live monitoring, another source IP, 45.33.32.1, generated repeated failed authentication attempts. The activity demonstrates the importance of monitoring authentication logs, identifying repeated source IP addresses, counting failed attempts, and checking whether suspicious IP addresses eventually achieve successful authentication.
